@@ -86,7 +86,7 @@ export default function HomePage() {
         {error && <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
         {parseSource === "fallback" && (
           <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
-            提示：未配置模型密钥或模型解析失败，已使用本地规则解析（演示样例不受影响）。
+            提示：静态版使用本地规则解析（演示样例为预置结果，不受影响）。
           </p>
         )}
         <div className="mt-5">

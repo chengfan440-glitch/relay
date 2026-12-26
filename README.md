@@ -18,10 +18,10 @@ Relay 将一段混乱的交接原文转换成带来源的“必须知道”、�
 
 ## 建造说明
 
-1. **技术栈**：Next.js 15 + TypeScript + Tailwind CSS 4 + shadcn/ui 风格组件（`components/ui/`），部署在 Vercel；解析走 OpenAI Responses API 结构化 JSON 输出 + Zod 校验（`app/api/parse/route.ts`），模型失败或无密钥时自动降级本地规则解析（`lib/fallback.ts`）。
+1. **技术栈**：Next.js 15 + TypeScript + Tailwind CSS 4 + shadcn/ui 风格组件（`components/ui/`），纯静态导出（`output: 'export'` + `basePath: '/relay'`）部署在 GitHub Pages 项目站；解析全部在浏览器本地做（`lib/fallback.ts` 规则解析，演示样例 A/B 走预置结果）。
 2. **数据流程**：原文按行编号 → 提示词强制“只提取原文明确内容、不补字段、每项带来源”→ 结构化 JSON → Zod 校验 → 三栏交接板（`lib/schema.ts` 的 `Action` / `MustKnow` / `OpenQuestion`）；演示样例 A/B 走预置解析结果，点击后 1 秒内出结果，不依赖实时 API。
 3. **为什么保留来源摘录和未决问题**：交接最容易丢的不是文字，而是责任、时间和不确定性。把“可能”“还没确认”改成确定事实，会让下一班在错误的前提下执行。来源摘录让每张卡都能被核查，未决问题让缺失本身成为可见的工作项。
-4. **限制**：当前只支持粘贴文本与 .txt 文件；分享视图为原型级本地状态（URL 编码 + localStorage），未接入外部聊天工具、无账号与实时协作；未配置 `OPENAI_API_KEY` 时，非样例文本使用本地关键词规则解析。
+4. **限制**：当前只支持粘贴文本与 .txt 文件；分享视图为原型级本地状态（URL 编码 + localStorage），未接入外部聊天工具、无账号与实时协作；静态版非样例文本使用本地关键词规则解析。
 
 ## 迭代记录
 
@@ -34,7 +34,7 @@ Relay 将一段混乱的交接原文转换成带来源的“必须知道”、�
 - 未接入 Slack / 微信 / WhatsApp 等任何聊天平台。
 - 无注册登录、无团队权限、无实时多人协作。
 - 分享链接为演示级：数据编码在 URL 中，链接很长；接手人的确认状态只保存在本机浏览器。
-- 本地规则解析（fallback）只能做关键词分类，复杂句式建议配置模型密钥后走 API 解析。
+- 本地规则解析（fallback）只能做关键词分类，复杂句式也只能按规则分类（静态版无模型解析路径）。
 - 仅三个页面（输入 / 工作区 / 接手视图），无移动端 App。
 
 ## 本地运行
@@ -42,13 +42,10 @@ Relay 将一段混乱的交接原文转换成带来源的“必须知道”、�
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+npm run build      # 纯静态导出到 out/，部署到 GitHub Pages 项目站
 ```
 
-可选：复制 `.env.example` 为 `.env.local` 并填入 `OPENAI_API_KEY`（服务端路由专用，绝不提交进仓库），即可对非样例文本启用模型解析。
-
-```bash
-cp .env.example .env.local
-```
+在线演示：https://chengfan440-glitch.github.io/relay/
 
 ## 仓库结构
 
@@ -57,8 +54,7 @@ relay/
 ├── app/
 │   ├── page.tsx                 # / 输入页
 │   ├── workspace/page.tsx       # /workspace 三栏交接板 + 发布
-│   ├── share/page.tsx           # /share 接手视图
-│   └── api/parse/route.ts       # 服务端解析（OpenAI + Zod + fallback）
+│   └── share/page.tsx           # /share 接手视图
 ├── components/
 │   ├── HandoffBoard.tsx         # 三栏板
 │   ├── ActionCard.tsx           # 必须知道 / 行动 / 未决问题卡片
@@ -66,13 +62,12 @@ relay/
 │   ├── ReceiverView.tsx         # 接手确认视图
 │   └── ui/                      # shadcn/ui 风格基础组件
 ├── lib/
-│   ├── schema.ts  prompt.ts  parser.ts  fallback.ts  shareState.ts
+│   ├── schema.ts  parser.ts  fallback.ts  shareState.ts
 ├── public/
 │   ├── demo-handoff.txt         # 样例 A：活动运营
 │   ├── demo-handoff-b.txt       # 样例 B：信息缺失
 │   └── thumbnail.png            # 提交缩略图
 ├── README.md
-├── .env.example
 └── package.json
 ```
 
